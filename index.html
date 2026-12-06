@@ -71,6 +71,8 @@
       transition: opacity 3s ease;
     }
     body.muffled .photo.mono { opacity: 1; }
+    /* ▼ 背景写真を一旦なしにしている。写真を戻すときは、この1行を消す */
+    .photo, .photo.mono { display: none; }
 
     /* 眩しく白く飛ぶ光（ゆっくり強まったり弱まったり） */
     .bloom {
@@ -262,6 +264,7 @@
     .ch {
       display: inline-block;
       position: relative;
+      white-space: pre;  /* 英字の単語の間のスペースが消えないように */
       /* なめらかな動きはなし：映りの悪いテレビのように、パッと切り替わる */
     }
     /* 消えている文字 */
@@ -311,6 +314,87 @@
       letter-spacing: .3em;
       margin-bottom: 1.6rem;
     }
+    /* ===== 日記帳のような見た目 ===== */
+    /* 日付・天気の欄（市販の日記帳の書き込み欄のイメージ） */
+    .entry-head {
+      display: flex; align-items: flex-end; gap: 1.6rem;
+      margin-bottom: 2.4rem;
+      color: var(--text);
+    }
+    .eh-field { display: flex; flex-direction: column; gap: .15rem; }
+    .eh-label {
+      font-family: var(--latin);
+      font-size: .58rem;
+      letter-spacing: .3em;
+      color: var(--sub);
+      line-height: 1;
+    }
+    .eh-val {
+      display: block;
+      min-width: 6.5rem;
+      padding: 0 .2rem .1rem;
+      border-bottom: 1px solid rgba(47,79,143,.35);
+      font-size: .8rem;
+      letter-spacing: .18em;
+      line-height: 2;
+    }
+    .weather { display: flex; gap: .9rem; min-width: 0; padding-right: .5rem; }
+    .weather span { position: relative; color: var(--sub); }
+    /* 手でくるっと丸をつけたような印 */
+    .weather .on { color: var(--text); }
+    .weather .on::before {
+      content: "";
+      position: absolute;
+      left: -.38em; top: .05em;
+      width: 1.7em; height: 1.5em;
+      border: 1px solid rgba(47,79,143,.55);
+      border-radius: 52% 46% 55% 44%;
+      transform: rotate(-8deg);
+    }
+
+    /* ノートの罫線と、左の余白線（本文の後ろにうっすら） */
+    main { position: relative; }
+    main::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%; width: 100vw; transform: translateX(-50%);
+      background:
+        linear-gradient(90deg, transparent calc(50% - 17rem + .9rem), rgba(224,137,155,.28) calc(50% - 17rem + .9rem) calc(50% - 17rem + .9rem + 1px), transparent 0),
+        repeating-linear-gradient(180deg, transparent 0 calc(2.1em - 1px), rgba(47,79,143,.09) calc(2.1em - 1px) 2.1em);
+      -webkit-mask-image: linear-gradient(transparent, #000 12vh, #000 calc(100% - 20vh), transparent);
+              mask-image: linear-gradient(transparent, #000 12vh, #000 calc(100% - 20vh), transparent);
+      pointer-events: none;
+      z-index: -1;
+    }
+    @media (max-width: 34rem) {
+      main::before {
+        background:
+          linear-gradient(90deg, transparent .9rem, rgba(224,137,155,.28) .9rem calc(.9rem + 1px), transparent 0),
+          repeating-linear-gradient(180deg, transparent 0 calc(2.1em - 1px), rgba(47,79,143,.09) calc(2.1em - 1px) 2.1em);
+      }
+    }
+
+    /* 段落の終わりに、ページ番号（日記帳の1ページ分のイメージ） */
+    main { counter-reset: page; }
+    main > section { counter-increment: page; position: relative; }
+    main > section::after {
+      content: counter(page, decimal-leading-zero);
+      position: absolute;
+      right: 0; bottom: .6rem;
+      font-family: var(--latin);
+      font-size: .62rem;
+      letter-spacing: .3em;
+      color: var(--sub);
+      opacity: .8;
+    }
+    main > section::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 2.4rem; bottom: 1.15rem;
+      border-bottom: 1px dashed rgba(47,79,143,.18);
+    }
+
     .divider {
       width: 2rem; height: 1px;
       background: var(--indigo);
@@ -424,39 +508,49 @@
       <section data-quiet> をつけた段落に来ると、周りの声がこもって遠のきます。
     -->
 
+    <!-- ▼ 仮の文字（coming soon）。本文ができたら差し替える。元の本文は「使う/index_本文あり_控え.html」に保存してある。 -->
     <section>
-      <p class="date fade gl">三月二日</p>
-      <p class="fade gl">例えばものすごい悪夢を見たとしたら、朝起きて最初に聞く音はそれがいい。</p>
-      <p class="fade gl">顔を洗って歯を磨いて、また寝転がってスマホを開く。</p>
-      <p class="fade gl">お気に入りの赤いセーターをきる。大体の洋服との出会いを、私は覚えている。</p>
+      <div class="entry-head fade">
+        <div class="eh-field">
+          <span class="eh-label">DATE</span>
+          <span class="eh-val">-月-日</span>
+        </div>
+        <div class="eh-field">
+          <span class="eh-label">WEATHER</span>
+          <span class="eh-val weather"><span>晴</span><span class="on">曇</span><span>雨</span></span>
+        </div>
+      </div>
+      <p class="fade gl">coming soon、coming soon coming soon。</p>
+      <p class="fade gl">coming soon coming soon、coming soon。</p>
+      <p class="fade gl">coming soon、coming soon、coming soon coming soon。</p>
     </section>
 
     <section>
-      <p class="fade gl">その音にまた心臓が加速する。</p>
-      <p class="fade gl">電話で聞く声はなんだかいつもより少し高く感じて、いつまでも慣れなかった。スマートフォンを通した私の声はいつも早口で、聞いてられなかった。</p>
-      <p class="fade gl">スマホの着信音は、この歳になっても苦手。耳の奥に直撃する音を直に浴びて頭を揺らす。</p>
-      <p class="fade gl">教室の中のいろんな音が充満した感じも、苦手。教室の声はこもっていて、耳元を液体の入った瓶で蓋されたようで、心地悪い。</p>
-      <p class="fade gl">同じ音がこんなにも違うものに聞こえる。</p>
+      <p class="fade gl">coming soon coming soon。</p>
+      <p class="fade gl">coming soon、coming soon coming soon、coming soon。coming soon coming soon、coming soon。</p>
+      <p class="fade gl">coming soon、coming soon coming soon。</p>
+      <p class="fade gl">coming soon coming soon、coming soon、coming soon coming soon。</p>
+      <p class="fade gl">coming soon。</p>
     </section>
 
     <section>
-      <p class="fade gl">明確に、嫌いな音がある。</p>
-      <p class="fade gl">ヴァイオリンの音が得意ではないと言ったら、きっと誰にも理解されない。</p>
-      <p class="fade gl">車のタイヤが急ブレーキをかける音。ガラスの割れる音。</p>
-      <p class="fade gl">私からしたら、その音はそれらと同じ類なのだ。</p>
+      <p class="fade gl">coming soon、coming soon。</p>
+      <p class="fade gl">coming soon coming soon、coming soon coming soon。</p>
+      <p class="fade gl">coming soon。coming soon coming soon。</p>
+      <p class="fade gl">coming soon、coming soon coming soon。</p>
     </section>
 
     <section>
-      <p class="fade gl">例えば全てがノイズでできているとしたら、どうだろう。</p>
-      <p class="fade gl">ノイズでできている。</p>
-      <p class="fade gl">重みがあって、ずっしりと私の横に座って体重を預けてこようとする。</p>
-      <p class="fade gl">それをまた、別の音で蓋をする。</p>
+      <p class="fade gl">coming soon coming soon、coming soon。</p>
+      <p class="fade gl">coming soon。</p>
+      <p class="fade gl">coming soon、coming soon coming soon coming soon。</p>
+      <p class="fade gl">coming soon、coming soon。</p>
     </section>
 
     <section>
-      <p class="fade gl">1日の中の、至福の空白の時間。</p>
-      <p class="fade gl">それを嗜む。音を編み、音楽を綴る。</p>
-      <p class="fade gl">誰かのノイズに身を</p>
+      <p class="fade gl">coming soon、coming soon。</p>
+      <p class="fade gl">coming soon。coming soon、coming soon。</p>
+      <p class="fade gl">coming soon coming soon。</p>
     </section>
 
     <section data-quiet>
@@ -464,8 +558,8 @@
     </section>
 
     <section data-quiet>
-      <p class="fade gl center">私たちは、音で音の蓋をする。</p>
-      <p class="fade gl center">音のある場所でこそ、<br>イヤホンを耳栓代わりに使う。</p>
+      <p class="fade gl center">coming soon、coming soon。</p>
+      <p class="fade gl center">coming soon、<br>coming soon coming soon。</p>
     </section>
 
   </main>
