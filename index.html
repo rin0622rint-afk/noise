@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="locked">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- ▼ タブやSNS共有で表示されるタイトル -->
   <title>ノイズになる私たち</title>
   <meta name="description" content="ページの説明をここに">
-  <meta name="theme-color" content="#f8fbfd">
+  <meta name="theme-color" content="#249FA5">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400&family=Cormorant+Garamond:wght@400;500&family=Caveat:wght@400&display=swap" rel="stylesheet">
 
   <style>
     /* ===== 色や文字の設定（ここを変えると全体の雰囲気が変わります） ===== */
@@ -71,8 +71,12 @@
       transition: opacity 3s ease;
     }
     body.muffled .photo.mono { opacity: 1; }
-    /* ▼ 背景写真を一旦なしにしている。写真を戻すときは、この1行を消す */
-    .photo, .photo.mono { display: none; }
+    /* ▼ 背景写真（DSC04380：カーブミラーとバラ）。写真をなしにするときは、下の行の opacity を 0 にする */
+    /* ▼ 写真の濃さ：0で写真なし（青緑だけ）、1で写真そのまま。白い文字が読めるよう少し薄めにしている */
+    .photo { opacity: .62; background-position: 42% 50%; filter: brightness(.88) saturate(.9); }
+    /* 最後の段落のモノクロは、同じ写真を白黒にして使う */
+    .photo.mono { background-image: url("bg.jpg"); filter: grayscale(1) brightness(.85); opacity: 0; }
+    body.muffled .photo.mono { opacity: .62; }
 
     /* 眩しく白く飛ぶ光（ゆっくり強まったり弱まったり） */
     .bloom {
@@ -269,6 +273,17 @@
     }
     /* 消えている文字 */
     .ch.off   { opacity: 0; }
+    /* 文字を打っているときのカーソル（縦書きでは横線、横書きでは縦線になる） */
+    .caret {
+      display: inline-block;
+      inline-size: 1.5px;
+      block-size: 1em;
+      margin-block: 0 0;
+      vertical-align: middle;
+      background: currentColor;
+      animation: caret-blink 1s steps(1) infinite;
+    }
+    @keyframes caret-blink { 50% { opacity: 0; } }
     /* 色ずれ（赤と水色がずれる） */
     .ch.rgb   { text-shadow: 2px 0 rgba(255,30,70,.6), -2px 0 rgba(0,190,255,.6); }
     /* 横にガクッとずれる */
@@ -395,6 +410,66 @@
       border-bottom: 1px dashed rgba(47,79,143,.18);
     }
 
+    /* ===== 読む人への質問（日記の書き込み欄のように） ===== */
+    .ask { align-items: stretch; }
+    .ask .q { margin-bottom: 1.4rem; }
+    .memo { display: block; }
+    .memo input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(47,79,143,.35);
+      border-radius: 0;
+      padding: .3rem .2rem;
+      font-family: var(--font);
+      font-weight: 300;
+      font-size: 16px;            /* 16px未満だとiPhoneで画面が勝手に拡大されるため */
+      letter-spacing: .08em;
+      color: var(--indigo);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .memo input::placeholder { color: var(--sub); opacity: .6; }
+    .memo input:focus { border-bottom-color: rgba(47,79,143,.7); }
+    .memo-hint {
+      display: block;
+      margin-top: .5rem;
+      font-size: .6rem;
+      letter-spacing: .15em;
+      color: var(--sub);
+    }
+
+    /* 背景に漂う、読む人の言葉 */
+    .voice.mine { color: var(--indigo); letter-spacing: .12em; font-weight: 400; }
+
+    /* ===== 最後の「あなたの今日の音」のページ ===== */
+    .yours-title {
+      font-size: .72rem;
+      letter-spacing: .3em;
+      color: var(--sub);
+      margin-bottom: 1.4rem;
+    }
+    .yours-list { display: flex; flex-direction: column; gap: 1.1rem; }
+    .yrow dt {
+      font-size: .6rem;
+      letter-spacing: .25em;
+      color: var(--sub);
+      line-height: 1.6;
+    }
+    .yrow dd {
+      min-height: 2.2em;
+      border-bottom: 1px solid rgba(47,79,143,.35);
+      padding: 0 .2rem;
+      color: var(--indigo);
+      font-size: .95rem;
+      letter-spacing: .08em;
+      line-height: 2.2;
+    }
+    .yrow dd .ch { text-shadow: .7px 0 rgba(255,30,70,.16), -.7px 0 rgba(0,170,255,.16); }
+    .yrow dd.blank { color: var(--sub); opacity: .5; font-size: .7rem; }
+    /* 読む人が天気に丸をつけられる */
+    .weather.tap span { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
     .divider {
       width: 2rem; height: 1px;
       background: var(--indigo);
@@ -452,6 +527,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     .sound-toggle.ready { opacity: 1; pointer-events: auto; }
+
     .sound-start:focus-visible, .sound-toggle:focus-visible { outline: 1px solid var(--indigo); outline-offset: 4px; }
 
     /* ===== 本文のフェード ===== */
@@ -465,12 +541,203 @@
         filter var(--fade-time) ease;
     }
     .fade.show { opacity: 1; transform: none; filter: none; }
-    .fade.gl { opacity: 1; transform: none; filter: none; transition: none; }
 
     @media (prefers-reduced-motion: reduce) {
       .fade { opacity: 1; transform: none; filter: none; transition: none; }
       .bloom, .rays, .flare, .grain, .scroll-hint::after, .tv::after { animation: none; }
     }
+
+    /* ===================================================================
+       ▼ 青緑・縦書きレイアウト（参考画像に寄せた見た目）
+       ここより上の設定を上書きしています。前の見た目に戻すときは、
+       この「青緑・縦書きレイアウト」のかたまりを丸ごと消す
+       =================================================================== */
+    :root {
+      --teal: #249FA5;               /* 背景の青緑 */
+      --teal-deep: #0f5f63;          /* 濃い青緑（入力した文字など） */
+      --text: #ffffff;               /* 本文は白 */
+      --sub: rgba(255,255,255,.72);  /* 補足の文字 */
+      --grain: 0.06;
+    }
+    body { background: var(--teal); color: var(--text); }
+    .atmos { background: var(--teal); transition: filter 3s ease; }
+    /* 前の光の演出は、青緑の上では白く飛ぶので消している */
+    .bloom, .rays, .flare, .veil { display: none; }
+    .tv { background: repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px); }
+    .tv::after { background: linear-gradient(transparent, rgba(255,255,255,.10) 50%, transparent); }
+    .progress { background: #fff; }
+    /* 最後のイヤホンの段落：色が抜けて灰色っぽくなる（前のモノクロ写真の代わり） */
+    body.muffled .atmos { filter: saturate(.12) brightness(.92); }
+
+    /* 漂う言葉の色（白と濃い青緑） */
+    .voice.ink   { color: var(--teal-deep); }
+    .voice.pink  { color: rgba(255,255,255,.9); }
+    .voice.white { color: #fff; text-shadow: none; }
+    .voice.mine  { color: #fff; }
+
+    /* 表紙 */
+    .cover h1 { color: #fff; }
+    .sound-start { color: #fff; border-bottom-color: rgba(255,255,255,.6); }
+    .sound-start:focus-visible, .sound-toggle:focus-visible { outline-color: #fff; }
+
+    /* 前のノートの罫線・ページ番号は使わない */
+    main::before, main > section::before, main > section::after { display: none; }
+
+    /* ===== 段落：縦書きのかたまりを、左・右・中央に振り分ける ===== */
+    main { max-width: 30rem; padding: 0 1.2rem 30vh; }
+    section {
+      min-height: 78vh;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 4rem 0;
+    }
+    section.pos-l { justify-content: flex-start; padding-left: 8%; }
+    section.pos-r { justify-content: flex-end;   padding-right: 4%; }
+    section.pos-c { justify-content: center; }
+    .vt {
+      writing-mode: vertical-rl;
+      height: min(60vh, 25rem);     /* 1列の長さ */
+      max-width: 100%;
+      line-height: 2;
+    }
+    .vt p + p { margin-top: 0; margin-block-start: 1.2em; }
+    /* 縦書きでは、行ごとのずらしは「上下」に控えめに */
+    .vt .gl .ln {
+      margin-left: 0;
+      max-width: none;
+      margin-top: calc(var(--x, 0%) * .35);
+      line-height: 1.9;
+    }
+    .date { margin-bottom: 0; color: #fff; font-size: var(--size); letter-spacing: .02em; }
+
+    /* ===== 質問：白い四角が入力欄 ===== */
+    section.ask { justify-content: center; gap: 1.6rem; flex-direction: row-reverse; }
+    .ask .vt { height: auto; max-height: 60vh; }
+    .ask .q { margin-bottom: 0; }
+    .memo.box { width: 58%; max-width: 15rem; }
+    .memo.box input {
+      background: #fff;
+      border: 0;
+      height: 3.2rem;
+      padding: 0 .9rem;
+      color: var(--teal-deep);
+    }
+    .memo.box input::placeholder { color: var(--teal); opacity: .55; }
+    .memo.box input:focus { border: 0; box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
+    .memo-hint { color: var(--sub); }
+    .memo-hint { white-space: nowrap; font-size: .56rem; letter-spacing: .1em; }
+
+    /* ===== 手描き風の白い線（ページ全体を通る） ===== */
+    .thread {
+      position: absolute;
+      top: 0; left: 50%;
+      width: 100vw; height: 100%;
+      transform: translateX(-50%);
+      z-index: -1;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .thread path { fill: none; stroke: url(#pencil); stroke-linecap: round; stroke-linejoin: round; }   /* 線の色＝鉛筆の粒の模様（白） */
+    /* 線の始まり「sound」と終わり「noize」 */
+    .thread-word { fill: #fff; font-family: var(--latin); font-size: 15px; letter-spacing: .35em; }
+    .thread-word.end { opacity: 0; transition: opacity 1.6s ease; }
+    .thread-word.end.on { opacity: 1; }
+
+    /* ===== 最後の「あなたの、今日の音」も縦書きに ===== */
+    .yours-v { height: min(64vh, 27rem); }
+    .yours-title { color: var(--sub); margin: 0; }
+    .yours-date { color: #fff; letter-spacing: .15em; }
+    .yours-date .weather { display: inline; }
+    .yours-date .weather span { color: var(--sub); margin-block-start: .5em; display: inline-block; }
+    .yours-date .weather .on { color: #fff; }
+    .yours-date .weather .on::before {
+      left: -.32em; top: -.3em; width: 1.6em; height: 1.6em;
+      border-color: rgba(255,255,255,.8);
+    }
+    .yours-list { flex-direction: column; gap: .9rem; }
+    .yrow dt { color: var(--sub); }
+    .yrow dd {
+      min-height: 0;
+      min-inline-size: 13em;
+      border-bottom: 0;
+      border-left: 1px solid rgba(255,255,255,.6);   /* 縦書きの下線（左側） */
+      padding: .2rem 0;
+      color: #fff;
+      line-height: 2;
+    }
+    .yrow dd.blank { color: var(--sub); }
+    .divider { background: #fff; }
+    /* ===== 表紙：「これは私の音　の日記です。」と「続きの音を読む」 ===== */
+    .cover-date { font-size: .8rem; letter-spacing: .3em; color: var(--sub); margin: 0 0 1.4rem; }
+    .cover h1.diary { font-size: .98rem; letter-spacing: .28em; margin-right: -.28em; line-height: 2; margin-top: 0; }
+    .read-start { font-family: inherit; letter-spacing: .3em; margin-top: 2rem; }
+    .read-start + .sound-start { margin-top: 1.4rem; }
+    /* 押すまではスクロールできない */
+    html.locked, html.locked body { overflow: hidden; height: 100%; overscroll-behavior: none; }
+    .scroll-hint { transition: opacity 1s ease; }
+    html.locked .scroll-hint { opacity: 0; }
+    /* 画面が切り替わる一瞬のノイズ */
+    .switch-flash {
+      position: fixed; inset: 0; z-index: 50;
+      pointer-events: none; opacity: 0;
+      background:
+        repeating-linear-gradient(0deg, rgba(15,95,99,.25) 0 1px, transparent 1px 3px),
+        rgba(255,255,255,.92);
+    }
+    .switch-flash.on { animation: switch-flash .9s steps(1) forwards; }
+    @keyframes switch-flash {
+      0%   { opacity: 0; }
+      8%   { opacity: .9;  transform: translateX(-8px); }
+      18%  { opacity: .35; transform: translateX(5px); }
+      28%  { opacity: .85; transform: translateX(-3px) scaleY(1.02); }
+      42%  { opacity: .6;  transform: none; }
+      60%  { opacity: .25; }
+      78%  { opacity: .1; }
+      100% { opacity: 0; }
+    }
+    /* ===== 本文を横組に（縦書きに戻すときは、このかたまりを消す。縦書き版の控え：使う/index_縦書き版_控え.html） ===== */
+    .vt { writing-mode: horizontal-tb; height: auto; width: 72%; max-width: 100%; line-height: 2.1; }
+    .vt p + p { margin-block-start: .1em; }
+    .vt .gl .ln { margin-top: 0; margin-left: calc(var(--x, 0%) * .45); max-width: none; line-height: 2.1; white-space: nowrap; }   /* 1行は折り返さない（1文字だけ次の行に落ちないように） */
+    /* 右寄せの段落は、行を右にそろえて、左へばらばらにずらす */
+    section.pos-r .vt .gl .ln { margin-left: auto; margin-right: calc(var(--x, 0%) * .45); }
+    section.pos-c .vt { width: 80%; }
+    /* ▼ 段落と段落の間：padding の数字を小さくするほど詰まる */
+    main > section { min-height: 0; padding: 6.6rem 0; }   /* ▼ 文章と文章の間隔 */
+    /* ▼ 背景：白寄り（写真の白いところは白く）。文字と線は暗い色に */
+    .atmos { background: #7d8a99; }                       /* 写真の下の色（白っぽい青）。青くするなら #5b86bd */
+    .photo { opacity: .88; filter: brightness(.72) saturate(.7) hue-rotate(6deg); }   /* opacity を上げるほど写真がはっきり出る */
+    .photo.mono { filter: grayscale(1) brightness(1.06); }
+    body.muffled .photo.mono { opacity: .88; }
+    :root { --text: #ffffff; --sub: rgba(255,255,255,.75); }  /* ▼ 文字の色（濃い紺） */
+    .cover h1, .date, .sound-start, .sound-toggle, .read-start { color: var(--text); }
+    .sound-start { border-bottom-color: rgba(38,50,74,.45); }
+    .sound-start:focus-visible, .sound-toggle:focus-visible { outline-color: var(--text); }
+    .progress, .divider { background: var(--text); }
+    .thread-word { fill: var(--text); }   /* 線は白のまま。端の文字だけ紺 */
+    /* 文字のまわりのモヤ（影・残像）はなし */
+    .vt .gl, .vt .gl .ln, .cover h1, .cover-date, .read-start { text-shadow: none; }
+    main { padding-bottom: 22vh; }
+    /* ▼ 文字間：詰めている（palt＝かなや句読点の余白を詰める。数字をマイナスにするほど狭い） */
+    .vt .gl .ln { font-feature-settings: "palt"; letter-spacing: -.03em; }
+    .vt .gl .ch { letter-spacing: -.03em; }
+    /* ===== 手書きの文字（画像）。紙の白い部分はJSで透明にして、文字だけを紺色で表示する ===== */
+    .hand { display: block; width: var(--w); max-width: none; height: auto; }   /* 実際の幅は、文字の大きさがそろうようにJSで決める */
+    .hand:not(.inked) { visibility: hidden; }   /* 紙の白を抜くまでは隠しておく */
+    section .vt.hand-block { width: auto; max-width: none; }
+    .cover h1.diary { margin: 0; letter-spacing: 0; }
+    .sound-hand { border-bottom: 0; padding: .3rem .2rem; }
+    .sound-hand .off-label { display: none; }
+    .sound-hand.is-on .hand { display: none; }
+    .sound-hand.is-on .off-label { display: inline; }
+    /* ▼ フォントで書いた文字は一旦かくす（戻すときはこのかたまりを消す） */
+    .cover-date, #readStart, .sound-note, .scroll-hint, .thread-word, .sound-toggle, .sound-hand .off-label { display: none !important; }
+    .sound-hand.is-on .hand { display: block; opacity: .45; }
+    /* 線の終わりの「noise」（鉛筆の粒で書く） */
+    .thread-word#threadEnd { display: inline !important; fill: #fff; opacity: 0; font-family: 'Caveat', 'Segoe Print', cursive; font-size: 30px; letter-spacing: .04em; }
+    .thread-word#threadEnd.on { opacity: .92; }   /* 音が流れている間は、手書きの sound on を薄く */
+    .cover { cursor: pointer; }
   </style>
 </head>
 <body>
@@ -492,81 +759,77 @@
 
   <!-- ===== 表紙 ===== -->
   <header class="cover">
-    <h1 class="fade">ノイズになる私たち</h1>
-    <button class="sound-start fade" id="soundStart" type="button">sound on</button>
+    <!-- ▼ 表紙：「続きの音を読む」を押すまでは、スクロールできない -->
+    <p class="cover-date fade">-月-日。</p>
+    <h1 class="diary fade"><img class="hand" src="hand/cover.jpg" style="--w:317px" alt="これは私の音の日記です。"></h1>
+    <button class="sound-start read-start fade" id="readStart" type="button">続きの音を読む</button>
+    <button class="sound-start sound-hand fade" id="soundStart" type="button" aria-label="sound on"><img class="hand" src="hand/soundon.jpg" data-fixed="1" style="--w:70px" alt=""><span class="off-label">sound off</span></button>
     <p class="sound-note fade">音が流れます</p>
     <div class="scroll-hint">scroll</div>
   </header>
+  <!-- 「続きの音を読む」を押したとき、画面が切り替わる一瞬のノイズ -->
+  <div class="switch-flash" id="switchFlash" aria-hidden="true"></div>
 
   <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">sound off</button>
 
-  <main>
+  <main id="main">
     <!--
       ▼ 文章はここから。
-      <section> 〜 </section> がひと段落。
-      class="fade" がついた <p> が、スクロールで1つずつふわっと出てきます。
-      <section data-quiet> をつけた段落に来ると、周りの声がこもって遠のきます。
+      <section> 〜 </section> がひと段落。class の pos-l / pos-r / pos-c で、左・右・中央に置く。
+      <div class="vt"> の中が縦書き。class="fade gl" の <p> が、ノイズのようにちらつきながら現れます。
+      <section data-quiet> をつけた段落に来ると、周りの声がこもって遠のき、色が抜けます。
     -->
 
-    <!-- ▼ 仮の文字（coming soon）。本文ができたら差し替える。元の本文は「使う/index_本文あり_控え.html」に保存してある。 -->
-    <section>
-      <div class="entry-head fade">
-        <div class="eh-field">
-          <span class="eh-label">DATE</span>
-          <span class="eh-val">-月-日</span>
-        </div>
-        <div class="eh-field">
-          <span class="eh-label">WEATHER</span>
-          <span class="eh-val weather"><span>晴</span><span class="on">曇</span><span>雨</span></span>
-        </div>
+    <!-- ▼ ページ全体を通る手描き風の白い線（形は下のJSが、段落の位置に合わせて描く） -->
+    <svg class="thread" id="thread" aria-hidden="true">
+      <!-- 鉛筆の粒（模様はJSで作る） -->
+      <defs><pattern id="pencil" patternUnits="userSpaceOnUse" width="96" height="96"><image id="pencilTex" width="96" height="96" style="image-rendering: pixelated"/></pattern></defs>
+      <path id="threadMain" stroke-width="3" stroke="url(#pencil)" stroke-opacity="0.9"/>
+      <path id="threadSub" stroke-width="1" stroke="url(#pencil)" stroke-opacity="0.7"/>
+      <path id="threadSub2" stroke-width="0.7" stroke="url(#pencil)" stroke-opacity="0.5"/>
+      <!-- 線の始まりと終わりの文字（言葉は変えてOK） -->
+      <text class="thread-word" id="threadStart">sound</text>
+      <text class="thread-word end" id="threadEnd">noise</text>
+    </svg>
+
+    <!-- ▼ 本文（1行＝1つの <p>。読点・句点のところでも列が分かれる）。前の仮文字（coming soon）の版は「使う/index_comingsoon版_控え.html」 -->
+    <section class="pos-r">
+      <div class="vt hand-block">
+        <img class="hand fade" src="hand/p1.jpg" style="--w:313px" alt="沈む。青という色に音があるのなら、想像するのは波の音だろうか。それはきっと汚いものだけを取り除いたように都合よくて、ノイズのいり混じった音だと思う。">
       </div>
-      <p class="fade gl">coming soon、coming soon coming soon。</p>
-      <p class="fade gl">coming soon coming soon、coming soon。</p>
-      <p class="fade gl">coming soon、coming soon、coming soon coming soon。</p>
     </section>
 
-    <section>
-      <p class="fade gl">coming soon coming soon。</p>
-      <p class="fade gl">coming soon、coming soon coming soon、coming soon。coming soon coming soon、coming soon。</p>
-      <p class="fade gl">coming soon、coming soon coming soon。</p>
-      <p class="fade gl">coming soon coming soon、coming soon、coming soon coming soon。</p>
-      <p class="fade gl">coming soon。</p>
+    <section class="pos-l">
+      <div class="vt hand-block">
+        <img class="hand fade" src="hand/p2.jpg" data-cuts="178,237" style="--w:282px" alt="どんな音が好きですか？その音をあなたが好きだと言ったとしても、それが美しいものとなるかは不確かだ。">
+      </div>
     </section>
 
-    <section>
-      <p class="fade gl">coming soon、coming soon。</p>
-      <p class="fade gl">coming soon coming soon、coming soon coming soon。</p>
-      <p class="fade gl">coming soon。coming soon coming soon。</p>
-      <p class="fade gl">coming soon、coming soon coming soon。</p>
+    <section class="pos-r">
+      <div class="vt hand-block">
+        <img class="hand fade" src="hand/p3.jpg" style="--w:280px" alt="見えている情報が全てで聞こえている情報がその補足となる。世界を美しく見るために耳を澄ましたとしても、言ってしまいたかったことをしまいこんだとしても。">
+      </div>
     </section>
 
-    <section>
-      <p class="fade gl">coming soon coming soon、coming soon。</p>
-      <p class="fade gl">coming soon。</p>
-      <p class="fade gl">coming soon、coming soon coming soon coming soon。</p>
-      <p class="fade gl">coming soon、coming soon。</p>
+    <section class="pos-l">
+      <div class="vt hand-block">
+        <img class="hand fade" src="hand/p4.jpg" style="--w:356px" alt="ノイズがないとこの世界は成り立たない。何かを聞くとき、別の何かをノイズとして扱い、元から無かったことにしている。それは不規則にリズムを刻み、直に心を揺らす。">
+      </div>
     </section>
 
-    <section>
-      <p class="fade gl">coming soon、coming soon。</p>
-      <p class="fade gl">coming soon。coming soon、coming soon。</p>
-      <p class="fade gl">coming soon coming soon。</p>
-    </section>
-
-    <section data-quiet>
+    <section data-quiet class="pos-c">
       <div class="divider fade"></div>
     </section>
 
-    <section data-quiet>
-      <p class="fade gl center">coming soon、coming soon。</p>
-      <p class="fade gl center">coming soon、<br>coming soon coming soon。</p>
+    <!-- ▼ 最後の段落：ここに来ると、音がこもって色が抜ける -->
+    <section data-quiet class="pos-c">
+      <div class="vt hand-block">
+        <img class="hand fade" src="hand/p5.jpg" style="--w:450px" alt="例えば、ものすごい悪夢を見たとしたら朝起きて最初に聞く音はそれがいい。もしあなたがそれを思い出すことがあるのならどんな音で蓋をするのだろうかと、1人で考える。">
+      </div>
     </section>
 
   </main>
 
-  <footer>
-    &copy; name
-  </footer>
 
   <script>
   {
@@ -599,23 +862,38 @@
     let progress = 0;        // 読み進み具合 0〜1
     let quiet = false;       // イヤホンの段落に来たら true
 
-    const spawn = () => {
-      if (layer.childElementCount > 16) return;
+    // 読む人が書いた答え（このスマホの中だけで使う。どこにも送らない）
+    const answers = {};
+    const mineWords = () => Object.values(answers).filter(Boolean);
+    let flood = false;       // 最後の仕掛けで、答えが押し寄せている間 true
+
+    // mine: true なら、読む人の言葉を必ず使う
+    const spawn = (mine) => {
+      if (layer.childElementCount > (flood ? 44 : 16)) return;
       const el = document.createElement('span');
       const r = Math.random();
+      const own = mineWords();
       let text, cls;
-      if (r < .45)      { text = pick(WORDS.lines);  cls = 'ink'; }
+      // 読み進めるほど、読む人の言葉がまざる割合が増える
+      if (own.length && (mine === true || Math.random() < .2 + progress * .4)) {
+        text = pick(own); cls = 'mine';
+        if (Math.random() < .3) cls += ' v';
+      }
+      else if (r < .45) { text = pick(WORDS.lines);  cls = 'ink'; }
       else if (r < .8)  { text = pick(WORDS.sounds); cls = Math.random() < .5 ? 'pink' : 'ink'; }
       else              { text = pick(WORDS.latin);  cls = (Math.random() < .5 ? 'pink' : 'white') + ' latin'; }
-      if (Math.random() < .25 && !cls.includes('latin')) cls += ' v';
-      if (Math.random() < .2 && !cls.includes('latin')) cls = cls.replace('ink', 'white');
+      if (!cls.startsWith('mine')) {
+        if (Math.random() < .25 && !cls.includes('latin')) cls += ' v';
+        if (Math.random() < .2 && !cls.includes('latin')) cls = cls.replace('ink', 'white');
+      }
+      const isMine = cls.startsWith('mine');
 
       el.className = 'voice ' + cls;
       el.textContent = text;
       el.style.left = rnd(-5, 85) + 'vw';
       el.style.top = rnd(3, 92) + 'vh';
-      el.style.fontSize = rnd(9, 15) + 'px';
-      el.style.setProperty('--o', rnd(.25, .55).toFixed(2));
+      el.style.fontSize = (isMine ? rnd(11, flood ? 22 : 17) : rnd(9, 15)) + 'px';
+      el.style.setProperty('--o', (isMine ? rnd(.4, .75) : rnd(.25, .55)).toFixed(2));
       el.style.setProperty('--b', (Math.random() < .5 ? rnd(0, 1.5) : rnd(1.5, 3.5)).toFixed(1) + 'px');
       el.style.setProperty('--dx', rnd(-30, 30) + 'px');
       el.style.setProperty('--dy', rnd(-40, 10) + 'px');
@@ -624,14 +902,16 @@
       layer.appendChild(el);
     };
 
+    // ▼ SHOW_WORDS：背景に薄く言葉が浮かぶ演出。true にすると戻ります
+    const SHOW_WORDS = false;
     if (!reduce) {
       // 最初から少しだけ
-      for (let i = 0; i < 4; i++) setTimeout(spawn, i * 500);
+      if (SHOW_WORDS) for (let i = 0; i < 4; i++) setTimeout(spawn, i * 500);
 
       // 読み進めるほど、スクロールが速いほど、声が増える
       const loop = () => {
         energy *= 0.9;
-        if (!quiet) spawn();
+        if (SHOW_WORDS && !quiet) spawn();
         const wait = quiet ? 3000 : Math.max(250, 1700 - progress * 900 - energy * 900);
         setTimeout(loop, wait);
       };
@@ -668,13 +948,15 @@
       const centered = p.classList.contains('center');
       const parts = p.innerHTML.split(/<br\s*\/?>/i).join('\n')
         .replace(/([、。？！])/g, '$1\n').split('\n')
-        .map((t) => t.trim()).filter(Boolean);
+        .map((t) => t.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '')).filter(Boolean);   // 全角スペース（　）は残す
       p.innerHTML = '';
       parts.forEach((t) => {
         const ln = document.createElement('span');
         ln.className = 'ln';
         // 行ごとに左右へばらばらにずらす（中央の段落は控えめに）
-        ln.style.setProperty('--x', centered ? rnd(10, 30).toFixed(0) + '%' : rnd(0, 45).toFixed(0) + '%');
+        ln.style.setProperty('--x', centered ? rnd(10, 30).toFixed(0) + '%'
+          : p.classList.contains('q') ? rnd(0, 14).toFixed(0) + '%'   // 質問は読みやすく、ずらしは控えめ
+          : rnd(0, 45).toFixed(0) + '%');
         [...t].forEach((c) => {
           // 句読点や閉じかっこは前の文字とくっつけて、行頭に来ないようにする
           if (/[、。，．？！」』）]/.test(c) && ln.lastChild) {
@@ -682,7 +964,7 @@
             return;
           }
           const ch = document.createElement('span');
-          ch.className = 'ch' + (reduce ? '' : ' off');
+          ch.className = 'ch';
           ch.textContent = c;
           ch.style.setProperty('--j', rnd(-6, 6).toFixed(1) + 'px');
           ln.appendChild(ch);
@@ -703,29 +985,10 @@
       };
       tick();
     };
-    // 現れるとき：文字がばらばらの順で、ちらつきながら点く
-    const reveal = (p) => {
-      p.dataset.on = '1';
-      chars(p).forEach((ch) => {
-        clearTimeout(ch._t);
-        ch._t = setTimeout(() => {
-          if (Math.random() < .4) { ch.classList.add('off'); flick(ch, 2 + Math.floor(Math.random() * 3) * 2, 'on'); }
-          else ch.classList.remove('off');
-        }, rnd(0, 800));
-      });
-      tearLine(p, 3);
-    };
-    // 消えるとき：ちらつきながら、ばらばらに抜けていく
-    const conceal = (p) => {
-      p.dataset.on = '';
-      chars(p).forEach((ch) => {
-        clearTimeout(ch._t);
-        ch._t = setTimeout(() => {
-          if (Math.random() < .3) flick(ch, 3, 'off');
-          else ch.classList.add('off');
-        }, rnd(0, 450));
-      });
-    };
+    // 文字は最初から全部ある。段落ごと、スクロールでふわっと現れる（.fade の動き）
+    // ここでは「今見えている段落」の印だけつける（ときどきの乱れは、見えている段落にだけ起こる）
+    const reveal = (p) => { p.dataset.on = '1'; };
+    const conceal = (p) => { p.dataset.on = ''; };
     // 行がガクッと横に裂ける（数回カクカクと）
     const tearLine = (p, times) => {
       const lns = p.querySelectorAll('.ln');
@@ -734,7 +997,7 @@
       let n = 0;
       const step = () => {
         if (n++ >= times) { ln.classList.remove('tear'); return; }
-        ln.style.setProperty('--t', (Math.random() < .5 ? -1 : 1) * rnd(2, 9).toFixed(0) + 'px');
+        ln.style.setProperty('--t', (Math.random() < .5 ? -1 : 1) * rnd(1, 4).toFixed(0) + 'px');
         ln.classList.add('tear');
         setTimeout(() => { ln.classList.remove('tear'); setTimeout(step, rnd(20, 70)); }, rnd(40, 110));
       };
@@ -743,39 +1006,45 @@
 
     // --- 表示中の文字が、ときどき一瞬乱れる（読める程度に） ---
     // ▼ 乱れる頻度（ミリ秒。大きくすると乱れが減ります）
-    const GLITCH_EVERY = 240;
-    if (!reduce) {
-      const kinds = ['rgb', 'shift', 'drop', 'cut', 'dim', 'rgb'];
-      setInterval(() => {
-        const live = glTexts.filter((p) => p.dataset.on === '1');
-        if (!live.length) return;
-        const p = pick(live);
-        // ときどき行ごと裂ける
-        if (Math.random() < .18) { tearLine(p, 1 + Math.floor(Math.random() * 3)); return; }
-        const cs = chars(p);
-        const n = 1 + Math.floor(Math.random() * 4);
-        const start = Math.floor(Math.random() * cs.length);
-        const kind = pick(kinds);
-        const j = (Math.random() < .5 ? -1 : 1) * rnd(2, 6).toFixed(0) + 'px';
-        const cy = rnd(25, 75).toFixed(0) + '%';
-        for (let k = 0; k < n; k++) {
-          const ch = cs[(start + k) % cs.length];
-          if (!ch || ch.classList.contains('off')) continue;
-          ch.style.setProperty('--j', j);
-          ch.style.setProperty('--cy', cy);
-          ch.classList.add(kind);
-          setTimeout(() => ch.classList.remove(kind), rnd(50, 200));
-        }
-      }, GLITCH_EVERY);
-    }
+    const GLITCH_EVERY = 600;
+    const glitchKinds = ['rgb', 'shift', 'drop', 'cut', 'dim', 'rgb'];
+    // power: 乱れの強さ（1がふだん。マイクの音が大きいと上がる）
+    const glitchOnce = (power = 1) => {
+      const live = glTexts.filter((p) => p.dataset.on === '1');
+      if (!live.length) return;
+      const p = pick(live);
+      // ときどき行ごと裂ける
+      if (Math.random() < .07 * power) { tearLine(p, 1 + Math.floor(Math.random() * 1.5 * power)); return; }
+      const cs = chars(p);
+      const n = 1 + Math.floor(Math.random() * 2 * power);
+      const start = Math.floor(Math.random() * cs.length);
+      const kind = pick(glitchKinds);
+      const j = (Math.random() < .5 ? -1 : 1) * rnd(1, 3 * power).toFixed(0) + 'px';
+      const cy = rnd(25, 75).toFixed(0) + '%';
+      for (let k = 0; k < n; k++) {
+        const ch = cs[(start + k) % cs.length];
+        if (!ch || ch.classList.contains('off')) continue;
+        ch.style.setProperty('--j', j);
+        ch.style.setProperty('--cy', cy);
+        ch.classList.add(kind);
+        setTimeout(() => ch.classList.remove(kind), rnd(50, 200));
+      }
+    };
+    if (!reduce) setInterval(() => glitchOnce(1), GLITCH_EVERY);
     if ('IntersectionObserver' in window && !reduce) {
       const fadeIO = new IntersectionObserver((entries) => {
         let i = 0;
         entries.forEach((entry) => {
           const el = entry.target;
+          // 文字を打っている最中は、キーボードで画面が狭くなっても質問と入力欄を消さない
+          const sec = el.closest('section');
+          if (!entry.isIntersecting && sec && sec.contains(document.activeElement)) return;
           if (el.classList.contains('gl')) {
-            if (entry.isIntersecting) { reveal(el); if (KEEP) fadeIO.unobserve(el); }
-            else conceal(el);
+            // 本文：一度ふわっと現れたら、そのまま残る
+            if (entry.isIntersecting) {
+              reveal(el);
+              if (!el.classList.contains('show')) { el.style.transitionDelay = (i++ * 0.15) + 's'; el.classList.add('show'); }
+            } else conceal(el);
             return;
           }
           if (entry.isIntersecting) {
@@ -787,11 +1056,278 @@
             el.classList.remove('show');
           }
         });
-      }, { threshold: 0, rootMargin: '-30% 0px -30% 0px' });
+      }, { threshold: 0, rootMargin: '-8% 0px -8% 0px' });   // 画面の上下8%より内側に入ったら現れる
       items.forEach((el) => fadeIO.observe(el));
     } else {
       items.forEach((el) => el.classList.add('show'));
     }
+
+    // ===== 手描き風の白い線：段落のない側をうねって、ページの上から下まで通る =====
+    const thread = document.getElementById('thread');
+    // 鉛筆のざらざらした粒を作る（白い点の濃さをばらばらにした小さな模様を、線の色として敷き詰める）
+    (() => {
+      const n = 48, c = document.createElement('canvas');   // 48の模様を2倍に広げて敷く（粒が大きめになる）
+      c.width = c.height = n;
+      const g = c.getContext('2d'), d = g.createImageData(n, n);
+      for (let i = 0; i < n * n; i++) {
+        const r = Math.random();
+        const a = r < .18 ? 0 : r < .45 ? 110 + Math.random() * 60 : 190 + Math.random() * 65;   // ▼ 0の割合を増やすほど、かすれる
+        d.data.set([255, 255, 255, a], i * 4);
+      }
+      g.putImageData(d, 0, 0);
+      const url = c.toDataURL();
+      const im = document.getElementById('pencilTex');
+      im.setAttribute('href', url); im.setAttributeNS('http://www.w3.org/1999/xlink', 'href', url);
+    })();
+    const drawThread = () => {
+      const main = document.getElementById('main');
+      const W = innerWidth;
+      const H = main.offsetHeight;
+      const mainTop = main.getBoundingClientRect().top + scrollY;
+      // 線はトップページ（表紙）から始まる：表紙の高さ分、上にのばす
+      const cover = document.querySelector('.cover');
+      const coverTop = cover.getBoundingClientRect().top + scrollY;
+      const off = mainTop - coverTop;
+      const CH = cover.offsetHeight;
+      thread.style.top = -off + 'px';
+      thread.style.height = (H + off) + 'px';
+      const secs = [...main.querySelectorAll(':scope > section')];
+      // 線を通す点。ちょっとした揺れは毎回同じになるよう、決まった乱数を使う
+      let seed = 7;
+      const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      // 表紙の左上の「sound」から始まり、左のふちを下りて本文へ
+      const start = [W * .1, CH * .16];
+      // 表紙では、文字をよけて斜めに横切る
+      const pts = [start, [W * .58, CH * .25], [W * .93, CH * .5], [W * .72, CH * .8]];
+      secs.forEach((s, i) => {
+        const top = s.getBoundingClientRect().top + scrollY - mainTop + off;
+        const h = s.offsetHeight;
+        const box = (s.querySelector('.vt') || s).getBoundingClientRect();
+        const cx = box.left + box.width / 2;
+        // 文字が左にあれば右側を、右にあれば左側を通る。真ん中なら交互に端へ
+        let side = cx < W * .47 ? 1 : cx > W * .53 ? 0 : i % 2;
+        // 文字の横で、外側（画面のふち）と内側（文字のすぐ横）を行き来して、斜めに流れる
+        const far = side ? W * (.9 + r() * .12) : W * (.1 - r() * .12);
+        // 内側は文字の上を通ってもよい（ところどころ重なる）
+        const near = side ? W * (.35 + r() * .35) : W * (.3 + r() * .35);
+        const flip = r() < .5;
+        // 段落が短くなったので、1段落につき1点（うねりすぎないように）
+        pts.push([i % 2 ? far : near, top + h * (.35 + r() * .3)]);
+        // 2つ目の質問のあたりで、くるっと輪を描く
+        if (i === 3) {
+          const cy = top + h * .7, cx2 = W * .62, rr = Math.min(W * .16, 70);
+          pts.push([cx2 + rr, cy - rr * .2], [cx2, cy + rr], [cx2 - rr * 1.1, cy], [cx2 - rr * .2, cy - rr * .9], [cx2 + rr * .4, cy + rr * .2]);
+        }
+      });
+      // 最後は、ページの下で「noize」に行き着く
+      const end = [W * .62, H + off - 90];
+      pts.push([W * .5, H + off - 200], end);
+      // 点のあいだを、なめらかな曲線でつなぐ（Catmull-Rom → ベジェ）
+      const path = (p, jx, jy) => {
+        const q = p.map(([x, y], k) => [x + (k % 2 ? jx : -jx), y + (k % 3 ? jy : -jy)]);
+        let d = `M${q[0][0].toFixed(1)},${q[0][1].toFixed(1)}`;
+        for (let k = 0; k < q.length - 1; k++) {
+          const p0 = q[k - 1] || q[k], p1 = q[k], p2 = q[k + 1], p3 = q[k + 2] || p2;
+          const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+          const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+          d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+        }
+        return d;
+      };
+      thread.setAttribute('viewBox', `0 0 ${W} ${H + off}`);
+      const ws = document.getElementById('threadStart'), we = document.getElementById('threadEnd');
+      ws.setAttribute('x', start[0] + 12); ws.setAttribute('y', start[1] - 12);
+      we.setAttribute('x', Math.min(end[0] + 12, W - 110)); we.setAttribute('y', end[1] + 26);
+      document.getElementById('threadMain').setAttribute('d', path(pts, 0, 0));
+      document.getElementById('threadSub').setAttribute('d', path(pts, 1.2, .8));
+      document.getElementById('threadSub2').setAttribute('d', path(pts, -1, 1.4));   // 鉛筆の線が何本か重なったように   // 少しずらした細い線で、かすれた筆っぽさ
+      // 線のどこまで描くかの目安を作る（線の長さごとに、そこまでで一番下の位置を覚えておく）
+      threadMainTop = coverTop;
+      threadPaths = ['threadMain', 'threadSub', 'threadSub2'].map((id) => {
+        const el = document.getElementById(id);
+        const L = el.getTotalLength();
+        const table = [];
+        let maxY = -Infinity;
+        for (let l = 0; l <= L; l += 6) { maxY = Math.max(maxY, el.getPointAtLength(l).y); table.push([l, maxY]); }
+        el.style.strokeDasharray = L + ' ' + L;
+        return { el, L, table };
+      });
+      threadShown = -1;
+      revealThread();
+    };
+
+    // ===== 線が、スクロールに合わせて描かれていく =====
+    // ▼ THREAD_PEN：画面のどの高さまで線が描かれるか（0が画面の上、1が下）
+    const THREAD_PEN = .62;
+    let threadPaths = [], threadMainTop = 0, threadShown = -1, threadRaf = 0;
+    const revealThread = () => {
+      if (threadRaf) return;
+      const step = () => {
+        threadRaf = 0;
+        // 上にスクロールすると、線も巻き戻る
+        // ページの最後に近づくと、ペン先が画面の下まで進んで「noize」に届く
+        const maxY = document.documentElement.scrollHeight - innerHeight;
+        const nearEnd = Math.min(1, Math.max(0, (scrollY - (maxY - innerHeight * .6)) / (innerHeight * .6)));
+        const target = scrollY + innerHeight * (THREAD_PEN + (1.05 - THREAD_PEN) * nearEnd) - threadMainTop;
+        // ペン先がなめらかに追いつく（速くスクロールしても、すっと描き足される）
+        threadShown = threadShown < 0 || reduce ? target : threadShown + (target - threadShown) * .12;
+        threadPaths.forEach(({ el, L, table }) => {
+          const hit = table.find(([, y]) => y >= threadShown);
+          const len = hit ? hit[0] : L;
+          el.style.strokeDashoffset = L - len;
+        });
+        // 線が最後まで描かれたら「noize」が現れる
+        const tp = threadPaths[0];
+        if (tp) document.getElementById('threadEnd').classList.toggle('on', !tp.table.some(([, y]) => y >= threadShown));
+        if (Math.abs(target - threadShown) > .5) threadRaf = requestAnimationFrame(step);
+      };
+      threadRaf = requestAnimationFrame(step);
+    };
+    addEventListener('scroll', revealThread, { passive: true });
+    drawThread();
+    addEventListener('resize', drawThread);
+    addEventListener('load', drawThread);
+    if (document.fonts) document.fonts.ready.then(drawThread);
+
+    // ===== 手書き画像の下ごしらえ =====
+    // ① 紙の白を透明にして、鉛筆の線だけを文字色（紺）にする
+    // ② 1行ずつ傾きを測って、まっすぐに直す
+    // ③ どの画像も、1行の高さ（＝文字の大きさ）がそろうように表示する
+    const INK = [255, 255, 255];      // ▼ 手書き文字の色（R, G, B）
+    const HAND_SIZE = 18;          // ▼ 手書き文字の大きさ（1行の高さ・px）。画面に収まらないときは自動で小さくなる
+    const handInfo = [];
+    const median = (arr) => { const a = [...arr].sort((x, y) => x - y); return a[Math.floor(a.length / 2)] || 1; };
+    const inkify = (img) => {
+      if (img.dataset.done) return;
+      img.dataset.done = '1';
+      try {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, W, H);
+        const p = d.data;
+        const A = new Uint8ClampedArray(W * H);
+        for (let i = 0, j = 0; i < p.length; i += 4, j++) {
+          const l = (p[i] + p[i + 1] + p[i + 2]) / 3;
+          const a = Math.max(0, Math.min(1, (238 - l) / 120));   // 120を小さくするほど線が濃くなる
+          A[j] = a * 255;
+          p[i] = INK[0]; p[i + 1] = INK[1]; p[i + 2] = INK[2]; p[i + 3] = A[j];
+        }
+        g.putImageData(d, 0, 0);
+
+        // 行を見つける（横方向に線がある段を数える）
+        const rows = new Array(H).fill(0);
+        for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) if (A[y * W + x] > 90) n++; rows[y] = n; }
+        const th = Math.max(2, W * .004);
+        let runs = [];
+        for (let y = 0, s = -1; y <= H; y++) {
+          const on = y < H && rows[y] > th;
+          if (on && s < 0) s = y;
+          if (!on && s >= 0) { runs.push([s, y]); s = -1; }
+        }
+        // すき間が小さいものはつなげる（濁点などで行が割れないように）
+        const merged = [];
+        runs.forEach((r) => { const last = merged[merged.length - 1]; if (last && r[0] - last[1] < H * .025) last[1] = r[1]; else merged.push([...r]); });
+        runs = merged.filter((r) => r[1] - r[0] > H * .03 || merged.length === 1);
+        // 行がくっついて見分けられない画像は、data-cuts の位置で行を分ける
+        if (img.dataset.cuts) {
+          img.dataset.cuts.split(',').map(Number).forEach((c) => {
+            const k = runs.findIndex((r) => r[0] < c && c < r[1]);
+            if (k < 0) return;
+            const r = runs[k];
+            let a1 = c, b0 = c;
+            while (a1 > r[0] && rows[a1 - 1] <= th) a1--;
+            while (b0 < r[1] && rows[b0] <= th) b0++;
+            runs.splice(k, 1, [r[0], a1, r[2], c], [b0, r[1], c, r[3]]);
+          });
+        }
+
+        // 行ごとに傾きを直す
+        const out = document.createElement('canvas');
+        out.width = W; out.height = H;
+        const og = out.getContext('2d');
+        runs.forEach((r, k) => {
+          const top = r[2] != null ? r[2] : k === 0 ? 0 : Math.round((runs[k - 1][1] + r[0]) / 2);
+          const bot = r[3] != null ? r[3] : k === runs.length - 1 ? H : Math.round((r[1] + runs[k + 1][0]) / 2);
+          // 各列の線の重心から、まっすぐな線を当てはめる
+          let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+          for (let x = 0; x < W; x++) {
+            let m = 0, my = 0;
+            for (let y = top; y < bot; y++) { const v = A[y * W + x]; if (v > 90) { m += v; my += v * y; } }
+            if (m > 0) { const cy = my / m; sw += m; sx += m * x; sy += m * cy; sxx += m * x * x; sxy += m * x * cy; }
+          }
+          let slope = 0;
+          const den = sw * sxx - sx * sx;
+          if (sw > 0 && den) slope = (sw * sxy - sx * sy) / den;
+          if (Math.abs(slope) < .008 || Math.abs(slope) > .25) slope = 0;   // ほぼまっすぐ／測り違いは触らない
+          const xc = sw > 0 ? sx / sw : W / 2;
+          og.save();
+          og.beginPath(); og.rect(0, top - H, W, bot - top + 2 * H); og.clip();
+          for (let x = 0; x < W; x++) {
+            const dy = -Math.round(slope * (x - xc));
+            og.drawImage(c, x, top, 1, bot - top, x, top + dy, 1, bot - top);
+          }
+          og.restore();
+        });
+        if (!runs.length) og.drawImage(c, 0, 0);
+
+        // まっすぐにした後の画像で、行ごとの「文字の芯の高さ」（線の量の上下5%を除いた幅）を測る
+        const B = og.getImageData(0, 0, W, H).data;
+        const rr = new Array(H).fill(0);
+        for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) if (B[(y * W + x) * 4 + 3] > 90) n++; rr[y] = n; }
+        const hs = runs.map((r) => {
+          const t0 = Math.max(0, r[0] - 15), t1 = Math.min(H, r[1] + 15);
+          let tot = 0; for (let y = t0; y < t1; y++) tot += rr[y];
+          let acc = 0, ya = t0, yb = t1;
+          for (let y = t0; y < t1; y++) { acc += rr[y]; if (acc < tot * .05) ya = y; if (acc <= tot * .95) yb = y; }
+          return yb - ya;
+        });
+        if (!img.dataset.fixed) handInfo.push({ img, W, lineH: median(hs) });   // 英字の sound on は大きさ固定
+        img.src = out.toDataURL('image/png');
+      } catch (e) { /* うまくいかないときは、そのまま見せる */ }
+      img.classList.add('inked');
+      sizeHands();
+    };
+    // 1行の高さがそろうように、画像の表示幅を決める
+    const sizeHands = () => {
+      const avail = Math.min(innerWidth - 52, 440);   // 画面の幅から、左右の余白をひいた分
+      let size = HAND_SIZE;
+      handInfo.forEach(({ W, lineH }) => { size = Math.min(size, avail * lineH / W); });
+      handInfo.forEach(({ img, W, lineH }) => { img.style.width = (W * size / lineH).toFixed(1) + 'px'; });
+      if (typeof drawThread === 'function') requestAnimationFrame(() => drawThread());
+    };
+    addEventListener('resize', sizeHands);
+    document.querySelectorAll('img.hand').forEach((img) => {
+      if (img.complete && img.naturalWidth) inkify(img);
+      else img.addEventListener('load', () => inkify(img), { once: true });
+    });
+
+    // ===== 「続きの音を読む」：押すと画面が切り替わって、スクロールできるようになる =====
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    const root = document.documentElement;
+    // iPhone で、ロック中に指でスクロールしてしまわないように
+    document.addEventListener('touchmove', (e) => { if (root.classList.contains('locked')) e.preventDefault(); }, { passive: false });
+    document.getElementById('readStart').addEventListener('click', () => {
+      const flash = document.getElementById('switchFlash');
+      flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+      setTimeout(() => {
+        root.classList.remove('locked');
+        const first = document.querySelector('#main > section');
+        window.scrollTo({ top: first.getBoundingClientRect().top + scrollY - innerHeight * .08, behavior: 'instant' });
+        drawThread();
+      }, 160);
+    });
+
+    // 「続きの音を読む」を隠している間は、表紙をタップ（または上にスワイプ）すると本文へ進む
+    const goRead = () => { if (root.classList.contains('locked')) document.getElementById('readStart').click(); };
+    document.querySelector('.cover').addEventListener('click', (e) => { if (!e.target.closest('#soundStart')) goRead(); });
+    let touchY0 = null;
+    document.addEventListener('touchstart', (e) => { touchY0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchmove', (e) => { if (touchY0 !== null && touchY0 - e.touches[0].clientY > 40) { touchY0 = null; goRead(); } }, { passive: true });
+    addEventListener('wheel', (e) => { if (e.deltaY > 10) goRead(); }, { passive: true });
 
     // ===== 進捗バー・スクロールの勢い・イヤホンの段落で声がこもる =====
     const quietSections = [...document.querySelectorAll('[data-quiet]')];
@@ -803,7 +1339,8 @@
       bar.style.width = (progress * 100) + '%';
       energy = Math.min(energy + Math.abs(scrollY - lastY) * 0.01, 1);
       lastY = scrollY;
-      const q = quietSections.some((s) => s.getBoundingClientRect().top < innerHeight * .7);
+      // 言葉が押し寄せている間は、まだ静かにしない（押し寄せ終わってから蓋をする）
+      const q = !flood && quietSections.some((s) => s.getBoundingClientRect().top < innerHeight * .7);
       if (q !== quiet) { quiet = q; document.body.classList.toggle('muffled', quiet); }
     };
     addEventListener('scroll', onScroll, { passive: true });
@@ -924,7 +1461,9 @@
       toggleBtn.textContent = on ? 'sound off' : 'sound on';
       toggleBtn.setAttribute('aria-pressed', String(on));
       toggleBtn.classList.add('ready');
-      startBtn.textContent = on ? 'sound off' : 'sound on';
+      // 表紙のボタン：オフのときは手書きの「sound on」、オンのときは「sound off」
+      startBtn.classList.toggle('is-on', on);
+      startBtn.setAttribute('aria-label', on ? 'sound off' : 'sound on');
     };
 
     startBtn.addEventListener('click', () => setSound(!soundOn));
@@ -936,6 +1475,7 @@
       if (document.hidden) actx.suspend();
       else if (soundOn) actx.resume();
     });
+
   }
   </script>
 </body>
